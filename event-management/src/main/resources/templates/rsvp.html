@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('RSVP')}"></head>
+<body>
+<div class="card auth">
+  <h2>You are invited</h2>
+  <h3 th:text="${event.title}"></h3>
+  <p class="muted" th:text="${event.description}"></p>
+  <p>
+    <b>When:</b> <span th:text="${#temporals.format(event.startTime,'EEE dd MMM yyyy, HH:mm')}"></span><br>
+    <b>Where:</b> <span th:text="${event.venue.name} + ', ' + ${event.venue.city}"></span>
+  </p>
+  <div class="alert ok" th:if="${msg}" th:text="${msg}"></div>
+  <div class="alert err" th:if="${err}" th:text="${err}"></div>
+  <div class="alert err" th:unless="${open}">RSVP is closed for this event.</div>
+  <form th:if="${open}" th:action="@{/rsvp/{t}(t=${event.rsvpToken})}" method="post">
+    <label>Your name</label>
+    <input name="name" required>
+    <label>Email</label>
+    <input name="email" type="email" required>
+    <label>Phone</label>
+    <input name="phone">
+    <label>Will you attend?</label>
+    <select name="status">
+      <option value="ACCEPTED">Yes, I will be there</option>
+      <option value="DECLINED">Sorry, I cannot come</option>
+    </select>
+    <div class="row">
+      <div><label>Extra guests (0-10)</label><input name="plusOnes" type="number" min="0" max="10" value="0"></div>
+      <div><label>Meal preference</label><input name="mealPreference" placeholder="Veg, non-veg..."></div>
+    </div>
+    <button class="btn" type="submit">Send response</button>
+  </form>
+</div>
+</body>
+</html>

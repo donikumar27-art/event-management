@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Event')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main>
+<div class="card">
+  <h2 th:text="${form.id == null} ? 'New event' : 'Edit event'"></h2>
+  <p class="muted" sec:authorize="hasRole('CLIENT')" th:if="${form.id == null}">
+    Your request is sent to the organizers for confirmation. The venue is held for you while it is pending.</p>
+  <div class="alert err" th:if="${error}" th:text="${error}"></div>
+  <form th:action="@{/events/save}" th:object="${form}" method="post">
+    <input type="hidden" th:field="*{id}">
+
+    <div sec:authorize="hasAnyRole('ADMIN','ORGANIZER')" th:if="${form.id == null}">
+      <label>Client</label>
+      <select th:field="*{clientId}">
+        <option value="">-- select client --</option>
+        <option th:each="c : ${clients}" th:value="${c.id}" th:text="${c.fullName} + ' (' + ${c.username} + ')'"></option>
+      </select>
+    </div>
+
+    <label>Event title</label>
+    <input th:field="*{title}">
+    <div class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+
+    <div class="row">
+      <div>
+        <label>Event type</label>
+        <select th:field="*{eventType}">
+          <option th:each="t : ${types}" th:value="${t}" th:text="${t}"></option>
+        </select>
+      </div>
+      <div>
+        <label>Expected guests</label>
+        <input type="number" th:field="*{expectedGuests}">
+        <div class="error" th:if="${#fields.hasErrors('expectedGuests')}" th:errors="*{expectedGuests}"></div>
+      </div>
+    </div>
+
+    <label>Venue</label>
+    <select th:field="*{venueId}">
+      <option value="">-- select venue --</option>
+      <option th:each="v : ${venues}" th:value="${v.id}"
+              th:text="${v.name} + ' - ' + ${v.city} + ' (up to ' + ${v.capacity} + ' guests, INR ' + ${v.pricePerDay} + '/day)'"></option>
+    </select>
+    <div class="error" th:if="${#fields.hasErrors('venueId')}" th:errors="*{venueId}"></div>
+
+    <div class="row">
+      <div>
+        <label>Starts</label>
+        <input type="datetime-local" th:field="*{startTime}">
+        <div class="error" th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}"></div>
+      </div>
+      <div>
+        <label>Ends</label>
+        <input type="datetime-local" th:field="*{endTime}">
+        <div class="error" th:if="${#fields.hasErrors('endTime')}" th:errors="*{endTime}"></div>
+      </div>
+    </div>
+
+    <label>Description</label>
+    <textarea th:field="*{description}" rows="3"></textarea>
+    <div class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+
+    <button class="btn" type="submit">Save</button>
+    <a class="btn gray" th:href="@{/events}">Cancel</a>
+  </form>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Events')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main>
+<div class="card">
+  <div class="top">
+    <h2>Events</h2>
+    <a class="btn" th:href="@{/events/new}">
+      <span sec:authorize="hasRole('CLIENT')">Request an event</span>
+      <span sec:authorize="hasAnyRole('ADMIN','ORGANIZER')">Create event</span>
+    </a>
+  </div>
+  <div class="alert ok" th:if="${msg}" th:text="${msg}"></div>
+  <div class="alert err" th:if="${err}" th:text="${err}"></div>
+  <p class="muted" th:if="${#lists.isEmpty(events)}">No events yet.</p>
+  <div class="wrap" th:unless="${#lists.isEmpty(events)}">
+  <table>
+    <tr><th>Event</th><th>Type</th><th>Client</th><th>Venue</th><th>When</th><th>Guests</th>
+        <th>Status</th><th>Payment</th><th>Total</th><th></th></tr>
+    <tr th:each="e : ${events}">
+      <td th:text="${e.title}"></td>
+      <td th:text="${e.eventType}"></td>
+      <td th:text="${e.client.fullName}"></td>
+      <td th:text="${e.venue.name}"></td>
+      <td th:text="${#temporals.format(e.startTime,'dd MMM yyyy, HH:mm')}"></td>
+      <td th:text="${e.expectedGuests}"></td>
+      <td><span class="badge" th:classappend="${e.status}" th:text="${e.status}"></span></td>
+      <td><span class="badge" th:classappend="${e.paymentStatus}" th:text="${e.paymentStatus}"></span></td>
+      <td>&#8377; <span th:text="${#numbers.formatDecimal(e.totalCost,1,'COMMA',2,'POINT')}"></span></td>
+      <td><a class="btn small" th:href="@{/events/{id}(id=${e.id})}">Open</a></td>
+    </tr>
+  </table>
+  </div>
+</div>
+</main>
+</body>
+</html>

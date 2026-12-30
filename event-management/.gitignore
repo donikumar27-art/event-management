@@ -1,0 +1,6 @@
+target/
+.vscode/
+*.log
+hs_err_pid*.log
+replay_pid*.log
+src/main/resources/application.properties

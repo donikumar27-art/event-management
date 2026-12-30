@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Reports')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main>
+<div class="card">
+  <div class="top"><h2>Reports</h2><a class="btn green" th:href="@{/reports/events.csv}">Download events CSV</a></div>
+  <div class="grid">
+    <div class="stat"><div class="n">&#8377; <span th:text="${#numbers.formatDecimal(venueCostTotal,1,'COMMA',2,'POINT')}"></span></div><div class="muted">Venue revenue (active events)</div></div>
+    <div class="stat"><div class="n">&#8377; <span th:text="${#numbers.formatDecimal(cateringCostTotal,1,'COMMA',2,'POINT')}"></span></div><div class="muted">Catering revenue</div></div>
+    <div class="stat"><div class="n">&#8377; <span th:text="${#numbers.formatDecimal(paidTotal,1,'COMMA',2,'POINT')}"></span></div><div class="muted">Payments received</div></div>
+  </div>
+</div>
+<div class="row">
+  <div class="card">
+    <h3>Events by status</h3>
+    <table><tr><th>Status</th><th>Events</th></tr>
+      <tr th:each="s : ${byStatus}"><td th:text="${s.key}"></td><td th:text="${s.value}"></td></tr></table>
+  </div>
+  <div class="card">
+    <h3>Events by type</h3>
+    <table><tr><th>Type</th><th>Events</th></tr>
+      <tr th:each="s : ${byType}"><td th:text="${s.key}"></td><td th:text="${s.value}"></td></tr></table>
+  </div>
+</div>
+<div class="card">
+  <h3>Venue utilisation (excluding cancelled)</h3>
+  <table><tr><th>Venue</th><th>Bookings</th><th>Total value</th></tr>
+    <tr th:each="s : ${bookingsByVenue}">
+      <td th:text="${s.key}"></td>
+      <td th:text="${s.value}"></td>
+      <td>&#8377; <span th:text="${#numbers.formatDecimal(valueByVenue[s.key],1,'COMMA',2,'POINT')}"></span></td>
+    </tr></table>
+</div>
+</main>
+</body>
+</html>

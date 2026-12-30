@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Venue')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main>
+<div class="card">
+  <div class="top"><h2 th:text="${venue.name}"></h2><span class="badge" th:text="${venue.active ? 'Active' : 'Inactive'}"></span></div>
+  <table>
+    <tr><th>Location</th><td th:text="${venue.address} + ', ' + ${venue.city}"></td></tr>
+    <tr><th>Capacity</th><td th:text="${venue.capacity} + ' guests'"></td></tr>
+    <tr><th>Price per day</th><td>&#8377; <span th:text="${#numbers.formatDecimal(venue.pricePerDay,1,'COMMA',2,'POINT')}"></span></td></tr>
+    <tr><th>About</th><td th:text="${venue.description}"></td></tr>
+  </table>
+  <a class="btn gray" th:href="@{/venues}">Back</a>
+  <a class="btn" th:if="${venue.active}" th:href="@{/events/new}">Book an event</a>
+</div>
+<div class="card">
+  <h3>Upcoming bookings (check availability)</h3>
+  <p class="muted" th:if="${#lists.isEmpty(bookings)}">This venue has no upcoming bookings.</p>
+  <div class="wrap" th:unless="${#lists.isEmpty(bookings)}">
+  <table>
+    <tr><th>From</th><th>To</th><th>Status</th><th sec:authorize="hasAnyRole('ADMIN','ORGANIZER')">Event</th></tr>
+    <tr th:each="b : ${bookings}">
+      <td th:text="${#temporals.format(b.startTime,'dd MMM yyyy, HH:mm')}"></td>
+      <td th:text="${#temporals.format(b.endTime,'dd MMM yyyy, HH:mm')}"></td>
+      <td><span class="badge" th:classappend="${b.status}" th:text="${b.status}"></span></td>
+      <td sec:authorize="hasAnyRole('ADMIN','ORGANIZER')" th:text="${b.title}"></td>
+    </tr>
+  </table>
+  </div>
+</div>
+</main>
+</body>
+</html>

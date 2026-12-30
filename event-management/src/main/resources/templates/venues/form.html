@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Venue')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main>
+<div class="card">
+  <h2>Venue</h2>
+  <form th:action="@{/venues/save}" th:object="${venue}" method="post">
+    <input type="hidden" th:field="*{id}">
+    <label>Name</label>
+    <input th:field="*{name}">
+    <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+    <div class="row">
+      <div><label>City</label><input th:field="*{city}"></div>
+      <div><label>Address</label><input th:field="*{address}"></div>
+    </div>
+    <div class="row">
+      <div>
+        <label>Capacity (guests)</label>
+        <input type="number" th:field="*{capacity}">
+        <div class="error" th:if="${#fields.hasErrors('capacity')}" th:errors="*{capacity}"></div>
+      </div>
+      <div>
+        <label>Price per day (INR)</label>
+        <input type="number" step="0.01" th:field="*{pricePerDay}">
+        <div class="error" th:if="${#fields.hasErrors('pricePerDay')}" th:errors="*{pricePerDay}"></div>
+      </div>
+    </div>
+    <label>Description</label>
+    <textarea th:field="*{description}" rows="3"></textarea>
+    <label><input type="checkbox" th:field="*{active}"> Active (open for booking)</label>
+    <button class="btn" type="submit">Save</button>
+    <a class="btn gray" th:href="@{/venues}">Cancel</a>
+  </form>
+</div>
+</main>
+</body>
+</html>

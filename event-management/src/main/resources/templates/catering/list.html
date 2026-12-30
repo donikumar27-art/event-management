@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Catering')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main>
+<div class="card">
+  <div class="top"><h2>Catering Packages</h2><a class="btn" th:href="@{/catering-packages/new}">Add package</a></div>
+  <div class="alert ok" th:if="${msg}" th:text="${msg}"></div>
+  <div class="alert err" th:if="${err}" th:text="${err}"></div>
+  <div class="wrap">
+  <table>
+    <tr><th>Name</th><th>Cuisine</th><th>Description</th><th>Per person</th><th>Status</th><th></th></tr>
+    <tr th:each="p : ${packages}">
+      <td th:text="${p.name}"></td>
+      <td th:text="${p.cuisine}"></td>
+      <td th:text="${p.description}"></td>
+      <td>&#8377; <span th:text="${#numbers.formatDecimal(p.pricePerPerson,1,'COMMA',2,'POINT')}"></span></td>
+      <td><span class="badge" th:text="${p.active ? 'Active' : 'Inactive'}"></span></td>
+      <td>
+        <a class="btn small gray" th:href="@{/catering-packages/{id}/edit(id=${p.id})}">Edit</a>
+        <form class="inline" th:action="@{/catering-packages/{id}/delete(id=${p.id})}" method="post"
+              onsubmit="return confirm('Delete this package?')">
+          <button class="btn small danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+  </table>
+  </div>
+</div>
+</main>
+</body>
+</html>

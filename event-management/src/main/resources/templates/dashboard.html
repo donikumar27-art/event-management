@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main>
+  <div class="card">
+    <div class="top">
+      <h2>Welcome, <span sec:authentication="name"></span>
+        <span class="badge">
+          <span sec:authorize="hasRole('ADMIN')">ADMIN</span>
+          <span sec:authorize="hasRole('ORGANIZER')">ORGANIZER</span>
+          <span sec:authorize="hasRole('CLIENT')">CLIENT</span>
+        </span>
+      </h2>
+      <a class="btn" th:href="@{/events/new}">
+        <span sec:authorize="hasRole('CLIENT')">Request an event</span>
+        <span sec:authorize="hasAnyRole('ADMIN','ORGANIZER')">Create event</span>
+      </a>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="stat" th:each="s : ${stats}">
+      <div class="n" th:text="${s.value}"></div>
+      <div class="muted" th:text="${s.key}"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Upcoming events</h3>
+    <p class="muted" th:if="${#lists.isEmpty(upcoming)}">No upcoming events.</p>
+    <div class="wrap" th:unless="${#lists.isEmpty(upcoming)}">
+    <table>
+      <tr><th>Event</th><th>Venue</th><th>When</th><th>Status</th></tr>
+      <tr th:each="e : ${upcoming}">
+        <td><a th:href="@{/events/{id}(id=${e.id})}" th:text="${e.title}"></a></td>
+        <td th:text="${e.venue.name}"></td>
+        <td th:text="${#temporals.format(e.startTime,'dd MMM yyyy, HH:mm')}"></td>
+        <td><span class="badge" th:classappend="${e.status}" th:text="${e.status}"></span></td>
+      </tr>
+    </table>
+    </div>
+  </div>
+</main>
+</body>
+</html>
